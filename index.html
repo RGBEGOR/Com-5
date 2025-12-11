@@ -1,0 +1,1230 @@
+<!doctype html>   
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Комикс — Алишер Навои и Камолиддин Бехзад</title>
+  <meta name="description" content="Жизнь и творчество Алишера Навои и Камолиддина Бехзада: детство поэта, библиотека мечты, служение народу и расцвет миниатюрной живописи — в формате визуального исторического комикса." />
+  <style>
+    :root{
+      --bg:#050c18;
+      --bg-grad:radial-gradient(circle at 10% 0%, #17294a 0, #050c18 46%, #02040a 100%);
+      --card:#13243a;
+      --card-soft:#101a2f;
+      --text:#eaf0f8;
+      --muted:#b7c3d6;
+      --gold:#d4af37;
+      --axis:rgba(255,255,255,.28);
+      --shadow:0 18px 40px rgba(0,0,0,.55);
+      --gap:24px;
+      --radius:20px;
+      --bubble:#101a29;
+      --bubble-hero:#182b45;
+      --bubble-narr:#0e2338;
+      --bubble-text:#eaf0f8;
+      --per-view:2;
+
+      --logo-size:360px;
+      --logo-corner:96px;
+      --logo-pad:18px;
+      --t-assemble:1.2s;
+      --t-move:1.1s;
+      --e-in:cubic-bezier(.2,.65,.3,1);
+      --e-out:cubic-bezier(.2,.7,0,1);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:var(--bg-grad);
+      color:var(--text);
+      font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial;
+      overflow:hidden;
+    }
+    img{max-width:100%;display:block}
+    a{color:var(--gold);text-decoration:none}
+    main{overflow:hidden}
+
+    /* ======== ИНТРО С ЛОГОТИПОМ ======== */
+
+    .intro-stage{
+      position:fixed;
+      inset:0;
+      display:grid;
+      place-items:center;
+      background:radial-gradient(circle at 50% 20%, rgba(255,255,255,.12), rgba(0,0,0,.95));
+      z-index:200;
+      pointer-events:auto;
+      transition:background .9s var(--e-out);
+    }
+    .intro-stage.done{
+      background:transparent;
+      pointer-events:none;
+    }
+
+    .logo-wrap{
+      position:fixed;
+      left:50%;
+      top:50%;
+      width:var(--logo-size);
+      height:var(--logo-size);
+      transform:translate(-50%,-50%);
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      grid-template-rows:1fr 1fr;
+      perspective:1000px;
+      will-change:transform,left,top,width,height;
+      z-index:220;
+    }
+
+    .piece{
+      background-image:url("img/Рисунок2.png");
+      background-size:var(--logo-size) var(--logo-size);
+      background-repeat:no-repeat;
+      transform-style:preserve-3d;
+      backface-visibility:hidden;
+      opacity:.001;
+      filter:drop-shadow(0 14px 28px rgba(0,0,0,.35));
+      will-change:transform,opacity;
+    }
+    .p1{ background-position:0% 0% }
+    .p2{ background-position:100% 0% }
+    .p3{ background-position:0% 100% }
+    .p4{ background-position:100% 100% }
+
+    @keyframes assemble {
+      0%   { opacity:0; transform: translate(var(--tx),var(--ty)) rotate(var(--rot)) rotateY(90deg) scale(.82); }
+      60%  { opacity:1; transform: translate(calc(var(--tx)*.2),calc(var(--ty)*.2)) rotate(0) rotateY(0) scale(1.02); }
+      100% { opacity:1; transform: translate(0,0) rotate(0) rotateY(0) scale(1); }
+    }
+    .p1{ --tx:-60vmin; --ty:-60vmin; --rot:-12deg; animation:assemble var(--t-assemble) var(--e-in) forwards .00s}
+    .p2{ --tx: 60vmin; --ty:-60vmin; --rot: 12deg; animation:assemble var(--t-assemble) var(--e-in) forwards .08s}
+    .p3{ --tx:-60vmin; --ty: 60vmin; --rot: 12deg; animation:assemble var(--t-assemble) var(--e-in) forwards .16s}
+    .p4{ --tx: 60vmin; --ty: 60vmin; --rot:-12deg; animation:assemble var(--t-assemble) var(--e-in) forwards .24s}
+
+    .logo-img{
+      width:100%;
+      height:100%;
+      object-fit:contain;
+      display:block;
+      image-rendering:auto;
+      transform:none !important;
+      filter:none !important;
+    }
+
+    .logo-wrap.to-corner{
+      left:auto;
+      top:auto;
+      right:var(--logo-pad);
+      top:var(--logo-pad);
+      width:var(--logo-corner);
+      height:var(--logo-corner);
+      transform:none;
+      transition:
+        right var(--t-move) var(--e-out),
+        top var(--t-move) var(--e-out),
+        width var(--t-move) var(--e-out),
+        height var(--t-move) var(--e-out),
+        transform var(--t-move) var(--e-out);
+      grid-template-columns:1fr;
+      grid-template-rows:1fr;
+    }
+
+    .tagline{
+      position:fixed;
+      left:50%;
+      top:calc(50% + calc(var(--logo-size)/2 + 28px));
+      transform:translateX(-50%);
+      opacity:.9;
+      letter-spacing:.04em;
+      transition:opacity .6s var(--e-out);
+      font-weight:600;
+      font-size:14px;
+      color:#b7c3d6;
+      text-align:center;
+      user-select:none;
+      pointer-events:none;
+      z-index:205;
+    }
+    .tagline.hide{ opacity:0 }
+
+    /* ======== ВЕРХНЯЯ ПАНЕЛЬ ======== */
+
+    .topbar{
+      position:fixed;
+      inset:0 0 auto 0;
+      height:70px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:10px 20px 12px;
+      background:linear-gradient(90deg,rgba(3,10,24,.96),rgba(8,20,40,.92));
+      border-bottom:1px solid rgba(255,255,255,.08);
+      z-index:80;
+      backdrop-filter:blur(10px) saturate(140%);
+    }
+    .topbar-title{
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+    }
+    .topbar-title h1{
+      margin:0;
+      font-size:1.05rem;
+      letter-spacing:.03em;
+      text-transform:uppercase;
+    }
+    .topbar-title span{
+      font-size:.82rem;
+      color:var(--muted);
+    }
+    .topbar-pill{
+      font-size:.8rem;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.16);
+      background:radial-gradient(circle at 0 0,rgba(255,255,255,.18),rgba(0,0,0,.5));
+      display:flex;
+      align-items:center;
+      gap:6px;
+      color:var(--muted);
+      box-shadow:0 10px 26px rgba(0,0,0,.55);
+    }
+    .dot{
+      width:6px;height:6px;border-radius:999px;
+      background:#39ffb9;
+      box-shadow:0 0 12px #39ffb9;
+      animation:pulseDot 1.8s infinite ease-in-out;
+    }
+    .hint-inline{
+      display:none;
+      font-size:.78rem;
+      color:var(--muted);
+      margin-top:2px;
+    }
+
+    /* ======== ЛЕНТА С КАРТОЧКАМИ ======== */
+
+    .strip{
+      display:grid;
+      grid-auto-flow:column;
+      gap:var(--gap);
+      overflow-x:auto;
+      overflow-y:hidden;
+      overscroll-behavior-x:contain;
+      scroll-snap-type:x mandatory;
+      padding:16px var(--gap);
+      padding-top:22px;
+      height:calc(100svh - 70px - 40px);
+      margin-top:70px;
+    }
+    .strip{
+      grid-auto-columns:calc((100vw - var(--gap) * (var(--per-view) + 1)) / var(--per-view));
+    }
+    .strip::-webkit-scrollbar{height:10px}
+    .strip::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:999px}
+    .strip{
+      mask-image:linear-gradient(90deg, transparent 0, rgba(0,0,0,.85) 24px, #000 calc(100% - 24px), transparent 100%);
+    }
+
+    section.panel{
+      position:relative;
+      height:100%;
+      scroll-snap-align:start;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:var(--gap);
+      align-items:stretch;
+      transform:translateX(30px);
+      opacity:0;
+      transition:opacity .7s ease, transform .7s ease;
+    }
+    .panel.inview{
+      opacity:1;
+      transform:translateX(0);
+    }
+    .panel.full{grid-template-columns:1fr;}
+
+    .card{
+      background:radial-gradient(circle at 0 0,#1c2e54 0,var(--card-soft) 46%,#090f1d 100%);
+      border:1px solid rgba(255,255,255,.16);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:visible;
+      position:relative;
+      height:100%;
+      min-height:380px;
+    }
+
+    .flip{
+      perspective:1200px;
+      cursor:pointer;
+      outline:none;
+    }
+    .flip-inner{
+      position:relative;
+      width:100%;
+      height:100%;
+      transform-style:preserve-3d;
+      transition:transform .8s cubic-bezier(.16,.8,.24,1.02);
+    }
+    .flip.is-flipped .flip-inner{
+      transform:rotateY(180deg);
+    }
+    .flip-front,
+    .flip-back{
+      position:absolute;
+      inset:0;
+      backface-visibility:hidden;
+      border-radius:var(--radius);
+      overflow:hidden;
+    }
+    .flip-front{z-index:2}
+    .flip-back{
+      transform:rotateY(180deg);
+      background:radial-gradient(circle at 20% 0%, #213a63 0,#050811 55%,#020408 100%);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:22px;
+    }
+
+    .back-content{
+      max-width:520px;
+      text-align:center;
+      font-size:1.25rem;
+      line-height:1.5;
+      font-weight:600;
+    }
+    .back-content strong{
+      display:block;
+      margin-bottom:10px;
+      font-size:1.1em;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+    }
+
+    .back-badge{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      font-size:.8rem;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+      color:#ffeaa0;
+      margin-bottom:10px;
+    }
+    .back-badge span{
+      width:6px;height:6px;border-radius:999px;background:#ffeaa0;
+      box-shadow:0 0 10px #ffeaa0;
+    }
+
+    .flip-hint{
+      position:absolute;
+      right:14px;
+      bottom:10px;
+      font-size:.74rem;
+      color:rgba(222,236,255,.78);
+      background:rgba(4,10,26,.8);
+      border:1px solid rgba(255,255,255,.18);
+      padding:4px 8px;
+      border-radius:999px;
+      display:flex;
+      align-items:center;
+      gap:6px;
+      opacity:0;
+      transform:translateY(6px);
+      transition:opacity .6s ease, transform .6s ease;
+      pointer-events:none;
+    }
+    .flip-hint kbd{
+      font-size:.7rem;
+      padding:2px 5px;
+      border-radius:4px;
+      background:rgba(0,0,0,.5);
+      border:1px solid rgba(255,255,255,.18);
+    }
+    .panel.inview .flip-hint{
+      opacity:1;
+      transform:translateY(0);
+    }
+
+    .media{
+      position:relative;
+      height:100%;
+      min-height:0;
+      display:grid;
+      place-items:center;
+      background:linear-gradient(135deg,#0e1d31,#122845);
+    }
+    .media img{
+      object-fit:cover;
+      width:100%;
+      height:100%;
+      transform:scale(1.02);
+      transition:transform 14s ease;
+      filter:saturate(1.1);
+    }
+    .panel.inview .media img{
+      transform:scale(1.08);
+    }
+
+    .caption{
+      position:absolute;
+      bottom:10px;
+      left:10px;
+      background:rgba(0,0,0,.45);
+      backdrop-filter:blur(4px);
+      padding:6px 10px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,.22);
+      font-size:.86rem;
+      color:#d9e6ff;
+    }
+
+    .bubble{
+      --c:var(--bubble);
+      position:absolute;
+      max-width:min(520px,80%);
+      background:var(--c);
+      color:var(--bubble-text);
+      padding:14px 16px;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.08);
+      box-shadow:0 10px 24px rgba(0,0,0,.45);
+    }
+    .bubble.hero{--c:var(--bubble-hero)}
+    .bubble.narr{--c:var(--bubble-narr);font-style:italic}
+    .bubble h4{
+      margin:0 0 6px 0;
+      font-size:.95rem;
+      color:#ffd772;
+      font-weight:700;
+      letter-spacing:.03em;
+      text-transform:uppercase;
+    }
+    .bubble.small{
+      font-size:.95rem;
+      padding:10px 12px;
+    }
+    .bubble:before{
+      content:"";
+      position:absolute;
+      width:0;height:0;
+      border:10px solid transparent;
+    }
+    .left:before{left:-18px;top:18px;border-right-color:var(--c)}
+    .right:before{right:-18px;top:18px;border-left-color:var(--c)}
+    .top:before{top:-18px;left:24px;border-bottom-color:var(--c)}
+    .bottom:before{bottom:-18px;left:24px;border-top-color:var(--c)}
+    .bubble.once{
+      opacity:0;
+      transform:translateY(10px) scale(.92);
+    }
+    .panel.inview .bubble.once{
+      animation:pop .55s ease forwards;
+    }
+
+    .toolbar{
+      position:fixed;
+      left:50%;
+      transform:translateX(-50%);
+      bottom:calc(14px + env(safe-area-inset-bottom));
+      z-index:70;
+      display:flex;
+      gap:10px;
+      align-items:center;
+      background:rgba(3,10,24,.88);
+      backdrop-filter:blur(10px) saturate(130%);
+      border:1px solid rgba(255,255,255,.1);
+      padding:8px 12px;
+      border-radius:16px;
+      box-shadow:var(--shadow);
+    }
+    .btn{
+      background:linear-gradient(180deg,#213750,#12243e);
+      color:var(--text);
+      border:1px solid var(--axis);
+      padding:9px 13px;
+      border-radius:12px;
+      cursor:pointer;
+      user-select:none;
+      box-shadow:0 10px 24px rgba(0,0,0,.6);
+      font-weight:700;
+      font-size:.86rem;
+      display:flex;
+      align-items:center;
+      gap:6px;
+    }
+    .btn.gold{
+      background:linear-gradient(180deg,#2a2a18,#1b1b10);
+      border-color:#b4952d;
+      color:#f6e9b9;
+    }
+    .btn:active{transform:translateY(1px)}
+
+    .step-indicator{
+      display:flex;
+      flex-direction:column;
+      align-items:flex-start;
+      gap:3px;
+      margin-left:6px;
+      margin-right:2px;
+    }
+    .step-label{
+      font-size:.78rem;
+      color:var(--muted);
+    }
+    .progress{
+      position:relative;
+      width:120px;
+      height:4px;
+      border-radius:999px;
+      background:rgba(255,255,255,.12);
+      overflow:hidden;
+    }
+    .progress-bar{
+      position:absolute;
+      inset:0;
+      width:0%;
+      border-radius:999px;
+      background:linear-gradient(90deg,#ffd56a,#49b6ff);
+      box-shadow:0 0 14px rgba(255,213,106,.8);
+      transition:width .5s cubic-bezier(.16,.8,.3,1);
+    }
+
+    /* ====== АДАПТАЦИЯ ПОД ПЛАНШЕТЫ И СМАРТФОНЫ ====== */
+
+    @media (max-width: 880px){
+      :root{--per-view:1}
+
+      body{
+        overflow-y:auto;
+        font-size:15px;
+      }
+
+      section.panel{
+        grid-template-columns:1fr;
+        min-height:auto;
+      }
+
+      .strip{
+        grid-auto-columns:calc(100vw - 2*var(--gap));
+        height:auto;
+        padding-bottom:110px;
+      }
+
+      .panel{
+        min-height:calc(100svh - 70px - 80px);
+      }
+
+      .bubble{
+        max-width:86%;
+        font-size:.9rem;
+      }
+      .bubble.small{
+        font-size:.9rem;
+      }
+
+      .back-content{
+        font-size:1.1rem;
+      }
+
+      .topbar{
+        padding-inline:14px;
+        height:64px;
+      }
+      .topbar-title h1{
+        font-size:.98rem;
+      }
+      .topbar-title span{
+        font-size:.78rem;
+      }
+      .hint-inline{display:block}
+
+      .panel.inview .media img{
+        transform:scale(1.03);
+      }
+
+      .card{
+        min-height:360px;
+      }
+
+      .toolbar{
+        bottom:10px;
+      }
+      .btn{
+        padding:7px 10px;
+        font-size:.78rem;
+      }
+      .step-label{
+        font-size:.75rem;
+      }
+    }
+
+    @media (max-width: 600px){
+      :root{
+        --gap:18px;
+        --logo-size:260px;
+        --logo-corner:72px;
+      }
+
+      body{
+        font-size:14px;
+      }
+
+      .strip{
+        padding-inline:18px;
+        margin-top:64px;
+      }
+      .card{
+        min-height:340px;
+      }
+
+      .bubble{
+        font-size:.86rem;
+        padding:10px 12px;
+      }
+      .bubble h4{
+        font-size:.9rem;
+      }
+
+      .caption{
+        font-size:.8rem;
+        padding:5px 8px;
+      }
+
+      .back-content{
+        font-size:1.02rem;
+      }
+      .back-content strong{
+        font-size:1.02em;
+      }
+
+      .toolbar{
+        padding:7px 10px;
+      }
+      .progress{
+        width:100px;
+      }
+    }
+
+    @media (max-width: 420px){
+      :root{
+        --gap:14px;
+        --logo-size:220px;
+        --logo-corner:64px;
+      }
+
+      .strip{
+        padding-inline:14px;
+      }
+      .card{
+        min-height:320px;
+      }
+
+      .bubble{
+        font-size:.84rem;
+      }
+      .caption{
+        font-size:.78rem;
+      }
+
+      .topbar-title h1{
+        font-size:.9rem;
+      }
+      .topbar-title span{
+        font-size:.74rem;
+      }
+
+      .btn{
+        padding:6px 8px;
+        font-size:.75rem;
+      }
+      .step-label{
+        font-size:.72rem;
+      }
+    }
+
+    @media (prefers-reduced-motion:reduce){
+      .panel,
+      .panel .card,
+      .bubble,
+      .bubble.once,
+      .flip-inner,
+      .media img,
+      .progress-bar,
+      .flip-hint,
+      .topbar,
+      .toolbar,
+      .logo-wrap,
+      .piece{transition:none;animation:none}
+      .piece{opacity:1;transform:none}
+    }
+
+    @keyframes pop{
+      0%{opacity:0;transform:translateY(12px) scale(.9)}
+      60%{opacity:1;transform:translateY(0) scale(1.03)}
+      100%{transform:translateY(0) scale(1)}
+    }
+    @keyframes pulseDot{
+      0%,100%{transform:scale(1);opacity:.9}
+      50%{transform:scale(1.5);opacity:1}
+    }
+  </style>
+</head>
+<body>
+  <!-- Интро с логотипом -->
+  <div class="intro-stage" id="introStage" aria-label="Анимация логотипа">
+    <div class="logo-wrap" id="logoWrap">
+      <div class="piece p1"></div>
+      <div class="piece p2"></div>
+      <div class="piece p3"></div>
+      <div class="piece p4"></div>
+    </div>
+    <div class="tagline" id="logoTagline" data-typed="1">слово поэта и кисть художника</div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-title">
+      <h1>Развитие литературы и искусства</h1>
+      <span>Мини-комикс: Алишер Навои и Камолиддин Бехзад</span>
+      <span class="hint-inline">Подсказка: свайп вправо/влево или стрелки ← →</span>
+    </div>
+    <div class="topbar-pill">
+      <span class="dot"></span> Навои — поэт, Бехзад — художник
+    </div>
+  </header>
+
+  <main>
+    <div id="strip" class="strip">
+
+      <!-- 1. Введение -->
+      <section class="panel full" data-label="Введение">
+        <div class="card flip" tabindex="0" aria-label="Введение в тему Навои и Бехзада">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="media">
+                <img src="./img/BG.png" alt="Герат XV века, медресе и дворец Тимуридов" loading="lazy" />
+                <div class="bubble narr top once" style="left:24px;max-width:620px" data-delay="200" data-typed="1">
+                  XV век. Герат — столица государства Тимуридов. Здесь 9 февраля 1441 года рождается Алишер Навои — будущий великий узбекский поэт, мыслитель, государственный деятель. Рядом с ним живёт и работает Камолиддин Бехзад — выдающийся художник-миниатюрист. Вместе они превращают Герат в один из центров мировой культуры.
+                </div>
+              </div>
+            </div>
+            <div class="flip-back">
+              <div>
+                <div class="back-content" data-typed="1">
+                  <strong>Слово и кисть</strong>
+                  Навои и Бехзад показали, что литература и искусство могут прославить народ на века.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Детство и два языка -->
+      <section class="panel" data-label="Детство и два языка">
+        <div class="card flip" tabindex="0" aria-label="Детство Алишера Навои">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="media">
+                <img src="./img/K1.png" alt="Юный Алишер Навои с книгой в руках в медресе" loading="lazy" />
+                <div class="bubble hero left once" style="left:18px;top:18px" data-delay="220" data-typed="1">
+                  <h4>Детство в Герате</h4>
+                  Отец поэта, Гиясуддин Бахадур, служит при дворе Тимуридов. С четырёх лет Алишер идёт в школу, заучивает стихи на тюркском и персидском языках, дружит с будущим правителем Хусейном Байкарой. Уже в детстве его мир — это книги, поэзия и мечты о служении людям.
+                </div>
+                <div class="caption">
+                  Герат: детские годы Навои в атмосфере учёности и придворной культуры.
+                </div>
+              </div>
+            </div>
+            <div class="flip-back">
+              <div>
+                <div class="back-content" data-typed="1">
+                  <strong>С ранних лет с книгой</strong>
+                  Навои рано знакомится с классической поэзией и учится на двух языках сразу.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card flip" tabindex="0" aria-label="Псевдонимы Навои и Фони">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="media">
+                <img src="./img/K2.png" alt="Пишущий поэт и раскрытые рукописи на двух языках" loading="lazy" />
+                <div class="bubble small right once" style="right:18px;bottom:18px" data-delay="420" data-typed="1">
+                  <h4>Два языка — два имени</h4>
+                  С 10–12 лет Навои сам начинает писать стихи. На тюркском (узбекском) языке он берёт творческий псевдоним «Навои», а на персидском — «Фони». Именно тюркские стихи делают его основателем узбекской литературной речи.
+                </div>
+                <div class="caption">
+                  Навои поднимает родной язык на уровень классической литературы.
+                </div>
+              </div>
+            </div>
+            <div class="flip-back">
+              <div>
+                <div class="back-content" data-typed="1">
+                  <strong>Навои и Фони</strong>
+                  Один человек — два литературных имени и два богатых поэтических наследия.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Творчество и «Хамса» -->
+      <section class="panel" data-label="Творчество поэта">
+        <div class="card flip" tabindex="0" aria-label="Поэмы Навои и цикл «Хамса»">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="media">
+                <img src="./img/K3.png" alt="Переписчики и иллюстрированные рукописи поэм Навои" loading="lazy" />
+                <div class="bubble hero left once" style="left:18px;top:18px" data-delay="200" data-typed="1">
+                  <h4>«Хамса» и другие произведения</h4>
+                  Навои создаёт пять крупных поэм — знаменитую «Пятерицу» («Хамсу»). В них соединяются легенды Востока, философские размышления и тонкое знание человеческого характера. Его стихи переписывают, читают вслух, украшают миниатюрами.
+                </div>
+                <div class="caption">
+                  «Хамса» закрепляет за Навои место среди великих поэтов Востока.
+                </div>
+              </div>
+            </div>
+            <div class="flip-back">
+              <div>
+                <div class="back-content" data-typed="1">
+                  <strong>Пятерка шедевров</strong>
+                  «Хамса» Навои входит в сокровищницу мировой классической литературы.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card flip" tabindex="0" aria-label="Навои как мыслитель и наставник">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="media">
+                <img src="./img/K4.png" alt="Навои беседует с учениками и читателями" loading="lazy" />
+                <div class="bubble small right once" style="right:18px;bottom:18px" data-delay="380" data-typed="1">
+                  <h4>Поэт-учитель</h4>
+                  В своих стихах и трактатах Навои рассуждает о справедливости, милосердии, долге человека. Он призывает правителей заботиться о народе, а простых людей — искать знания и жить достойно, «чтобы ржавчину жизни можно было обратить в золото».
+                </div>
+              </div>
+            </div>
+            <div class="flip-back">
+              <div>
+                <div class="back-content" data-typed="1">
+                  <strong>Поэзия как наставление</strong>
+                  Навои верит: если власть и народ опираются на разум и справедливость, общество можно изменить к лучшему.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Библиотека мечты и долг перед родителями -->
+      <section class="panel" data-label="Библиотека и семья">
+        <div class="card flip" tabindex="0" aria-label="Разговор Навои с братом Дарвешали о библиотеке">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="media">
+                <img src="./img/K5.png" alt="Алишер Навои разговаривает с братом в окружении книг" loading="lazy" />
+                <div class="bubble hero left once" style="left:18px;top:18px" data-delay="200" data-typed="1">
+                  <h4>Мечта о библиотеке</h4>
+                  В беседе с братом Дарвешали Навои говорит: «В этой благословенной стране ещё многое предстоит сделать. Я хочу построить библиотеку, которая будет пользоваться уважением народа. Пусть сокровища человеческой мысли украшают её полки».
+                </div>
+                <div class="caption">
+                  Навои мечтает о библиотеке как о школе для всего народа.
+                </div>
+              </div>
+            </div>
+            <div class="flip-back">
+              <div>
+                <div class="back-content" data-typed="1">
+                  <strong>Дом знаний</strong>
+                  Библиотека Навои должна была объединять людей вокруг книг и науки.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card flip" tabindex="0" aria-label="Стихи Навои о долге детей перед родителями">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="media">
+                <img src="./img/K6.png" alt="Сын склонился перед родителями, слушая наставление" loading="lazy" />
+                <div class="bubble small right once" style="right:18px;bottom:18px" data-delay="380" data-typed="1">
+                  <h4>Долг перед родителями</h4>
+                  В поэтических строках Навои напоминает: «Пожертвуй собой за отца, отдай сущность свою за мать… Мать считай Луной, отца — Солнцем». Любовь и уважение к родителям для него — основа человеческого достоинства.
+                </div>
+                <div class="caption">
+                  Кто чтит родителей, тот приобретает благословение и уважение людей.
+                </div>
+              </div>
+            </div>
+            <div class="flip-back">
+              <div>
+                <div class="back-content" data-typed="1">
+                  <strong>Семейные ценности</strong>
+                  Навои соединяет высокую поэзию с очень конкретными нравственными требованиями к человеку.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Камолиддин Бехзад -->
+      <section class="panel" data-label="Камолиддин Бехзад">
+        <div class="card flip" tabindex="0" aria-label="Жизнь и творчество Камолиддина Бехзада">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="media">
+                <img src="./img/K7.png" alt="Художник Бехзад работает над миниатюрой в мастерской" loading="lazy" />
+                <div class="bubble hero left once" style="left:18px;top:18px" data-delay="200" data-typed="1">
+                  <h4>Великий миниатюрист</h4>
+                  Камолиддин Бехзад (1455–1535) — современник Навои. Обладая редким дарованием, он становится руководителем дворцовой библиотеки Хусейна Байкары. Со временем она превращается в художественную академию, где создаются лучшие миниатюры эпохи.
+                </div>
+                <div class="caption">
+                  Мастерская Бехзада — центр подготовки художников и переписчиков.
+                </div>
+              </div>
+            </div>
+            <div class="flip-back">
+              <div>
+                <div class="back-content" data-typed="1">
+                  <strong>Академия Бехзада</strong>
+                  Вокруг художника складывается целая школа, повлиявшая на искусство многих стран Востока.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card flip" tabindex="0" aria-label="Произведения и наследие Бехзада">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="media">
+                <img src="./img/K8.jpg" alt="Миниатюры к произведениям «Зафарнаме», «Сад» и портреты правителей" loading="lazy" />
+                <div class="bubble small right once" style="right:18px;bottom:18px" data-delay="380" data-typed="1">
+                  <h4>Миниатюры и портреты</h4>
+                  Бехзад иллюстрирует такие произведения, как «Зафарнаме» Шарафиддина Йезди, «Сад» Саади, «Темур-наме», книги Алишера Навои. Он создаёт портреты Султана Хусейна, Навои, Шейбанихана и других правителей. Его работы до сих пор поражают гармонией цвета и точностью деталей.
+                </div>
+                <div class="caption">
+                  Каждая миниатюра Бехзада — маленький мир, полный движения и ярких характеров.
+                </div>
+              </div>
+            </div>
+            <div class="flip-back">
+              <div>
+                <div class="back-content" data-typed="1">
+                  <strong>Художник века</strong>
+                  Бехзад стал эталоном для мастеров миниатюры последующих поколений.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Итоги и память -->
+      <section class="panel full" data-label="Итоги и память о них">
+        <div class="card flip" tabindex="0" aria-label="Наследие Навои и Бехзада в наше время">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="media">
+                <img src="./img/Bgaa.png" alt="Современный город с памятниками Навои и Бехзаду" loading="lazy" />
+                <div class="bubble narr top once" style="left:24px;max-width:620px" data-delay="250" data-typed="1">
+                  <h4>Живое наследие</h4>
+                  Сегодня имя Навои носит множество улиц, театров и библиотек. В Узбекистане широко отмечаются юбилеи поэта. Память Бехзада увековечена, в том числе, в названии Ташкентского национального института искусств и дизайна. Их творчество продолжает воспитывать вкус, патриотизм и уважение к культуре своего народа.
+                </div>
+              </div>
+            </div>
+            <div class="flip-back">
+              <div>
+                <div class="back-content" data-typed="1">
+                  <strong>Доброе имя</strong>
+                  Навои говорил: «Оставить после себя доброе имя — величайшая награда». Именно такое имя оставили и он, и Бехзад.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <div class="toolbar" role="toolbar" aria-label="Навигация по панелям">
+    <button class="btn" id="btnPrev" title="Предыдущая (←)">◀ Назад</button>
+    <button class="btn gold" id="btnNext" title="Следующая (→ / Space)">Дальше ▶</button>
+    <div class="step-indicator">
+      <div class="step-label" id="stepLabel">Слайд 1 из 6</div>
+      <div class="progress">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+    </div>
+    <button class="btn" id="btnFS" title="Полноэкранный режим">⛶ Полноэкранный</button>
+  </div>
+
+  <script>
+    // ====== ЛОГО-ИНТРО ======
+    const D_ASSEMBLE = 1200;
+    const STAGGER    = 240;
+    const PAUSE      = 250;
+
+    const logoWrap     = document.getElementById('logoWrap');
+    const logoTagline  = document.getElementById('logoTagline');
+    const introStage   = document.getElementById('introStage');
+
+    const swapTime = D_ASSEMBLE + STAGGER;
+
+    setTimeout(()=>{
+      if(logoTagline) logoTagline.classList.add('hide');
+
+      const img = document.createElement('img');
+      img.src = 'img/Рисунок2.png';
+      img.alt = 'Логотип';
+      img.className = 'logo-img';
+
+      logoWrap.replaceChildren(img);
+
+      requestAnimationFrame(()=>{
+        logoWrap.classList.add('to-corner');
+        if(introStage) introStage.classList.add('done');
+      });
+    }, swapTime + PAUSE);
+
+    // ====== ТАЙПЕР ДЛЯ ТЕКСТА ======
+    const TYPING_SPEED = 18;
+
+    function typeElement(el, callback){
+      if(!el || el.dataset.typedDone) {
+        callback && callback();
+        return;
+      }
+      const full = el.dataset.full || el.innerHTML;
+      if(!el.dataset.full){
+        el.dataset.full = full;
+      }
+      el.innerHTML = '';
+      let i = 0;
+      const len = el.dataset.full.length;
+      const timer = setInterval(()=>{
+        i++;
+        el.innerHTML = el.dataset.full.slice(0, i);
+        if(i >= len){
+          clearInterval(timer);
+          el.dataset.typedDone = '1';
+          callback && callback();
+        }
+      }, TYPING_SPEED);
+    }
+
+    const typedEls = document.querySelectorAll('[data-typed]');
+    typedEls.forEach(el => {
+      el.dataset.full = (el.innerHTML || '').trim();
+      el.innerHTML = '';
+    });
+
+    if(logoTagline){
+      typeElement(logoTagline);
+    }
+
+    function startTypingInPanel(panel){
+      if(panel.dataset.typingStarted) return;
+      panel.dataset.typingStarted = '1';
+      const elements = [...panel.querySelectorAll('.bubble[data-typed]')];
+      if(!elements.length) return;
+      let idx = 0;
+      const next = ()=>{
+        if(idx >= elements.length) return;
+        const el = elements[idx++];
+        typeElement(el, next);
+      };
+      next();
+    }
+
+    // ====== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ДЛЯ ПАНЕЛЕЙ ======
+    let panels = [];
+    let current = 0;
+    let strip, stepLabel, progressBar;
+    let io;
+
+    // делим панели на мобильных: по одной карточке на слайд
+    function transformPanelsForMobile(){
+      if (!window.matchMedia('(max-width: 880px)').matches) return;
+      const container = document.getElementById('strip');
+      if (!container || container.dataset.mobileSplit) return;
+      container.dataset.mobileSplit = '1';
+
+      const originalPanels = [...container.querySelectorAll('section.panel')];
+
+      originalPanels.forEach(panel => {
+        const cards = [...panel.querySelectorAll('.card')];
+        if (cards.length <= 1) return;
+
+        let refPanel = panel;
+        cards.forEach((card, idx) => {
+          if (idx === 0) {
+            // Оставляем первую карточку в исходной панели, остальные будут вынесены
+            return;
+          }
+          const newPanel = document.createElement('section');
+          newPanel.className = panel.className;
+          if (panel.dataset.label) {
+            newPanel.dataset.label = panel.dataset.label;
+          }
+          newPanel.appendChild(card);
+          refPanel.after(newPanel);
+          refPanel = newPanel;
+        });
+      });
+    }
+
+    function updateStep(index){
+      if (!panels.length) return;
+      const total = panels.length;
+      const human = index + 1;
+      if(stepLabel){
+        stepLabel.textContent = `Слайд ${human} из ${total}`;
+      }
+      if(progressBar){
+        const percent = (human / total) * 100;
+        progressBar.style.width = percent + '%';
+      }
+    }
+
+    function scrollToPanel(i){
+      if (!panels.length) return;
+      const clamped = Math.max(0, Math.min(i, panels.length - 1));
+      panels[clamped].scrollIntoView({behavior:'smooth', inline:'start', block:'nearest'});
+      current = clamped;
+      updateStep(clamped);
+    }
+
+    function next(){
+      scrollToPanel(current + 1);
+    }
+    function prev(){
+      scrollToPanel(current - 1);
+    }
+
+    function setupIntersectionObserver(){
+      if (io) io.disconnect();
+      io = new IntersectionObserver((entries)=>{
+        entries.forEach(en=>{
+          if(en.isIntersecting){
+            en.target.classList.add('inview');
+            startTypingInPanel(en.target);
+
+            en.target.querySelectorAll('.bubble.once').forEach((b,i)=>{
+              if(b.dataset.played) return;
+              const base = +(b.getAttribute('data-delay')||200) + i*120;
+              b.style.animationDelay = base + 'ms';
+              b.addEventListener('animationend', ()=>{
+                b.classList.remove('once');
+                b.dataset.played = '1';
+              }, {once:true});
+            });
+            const idx = panels.indexOf(en.target);
+            if(idx !== -1){
+              updateStep(idx);
+              current = idx;
+            }
+          }
+        });
+      },{threshold:.55, root: strip});
+      panels.forEach(p=> io.observe(p));
+    }
+
+    function initPanels(){
+      strip = document.getElementById('strip');
+      stepLabel = document.getElementById('stepLabel');
+      progressBar = document.getElementById('progressBar');
+      panels = [...strip.querySelectorAll('section.panel')];
+      setupIntersectionObserver();
+
+      // навигация
+      document.getElementById('btnNext').onclick = next;
+      document.getElementById('btnPrev').onclick = prev;
+
+      const fsBtn = document.getElementById('btnFS');
+      function setFsLabel(){
+        fsBtn.textContent = document.fullscreenElement ? '⛶ Выйти из полноэкрана' : '⛶ Полноэкранный';
+      }
+      fsBtn.onclick = async ()=>{
+        try{
+          if(!document.fullscreenElement){
+            await document.documentElement.requestFullscreen();
+          }else{
+            await document.exitFullscreen();
+          }
+        }catch(e){ console.warn('Fullscreen error', e); }
+        setFsLabel();
+      };
+      document.addEventListener('fullscreenchange', setFsLabel);
+
+      document.addEventListener('keydown', (e) => {
+        const isSpace = e.key === ' ' || e.code === 'Space';
+        if (['ArrowRight','PageDown'].includes(e.key) || isSpace) {
+          e.preventDefault();
+          next();
+        }
+        if (['ArrowLeft','PageUp'].includes(e.key)) {
+          e.preventDefault();
+          prev();
+        }
+        if ((e.key || '').toLowerCase() === 'h') {
+          alert(`Подсказка:
+← / PageUp — назад
+→ / Space / PageDown — дальше
+Клик или Enter по карточке — перевернуть.`);
+        }
+      });
+
+      // переворот карточек + печать оборотов
+      document.querySelectorAll('.card.flip').forEach(card=>{
+        card.addEventListener('click', (e)=>{
+          const tag = (e.target.tagName || '').toLowerCase();
+          if(['a','button'].includes(tag)) return;
+          toggleFlip(card);
+        });
+        card.addEventListener('keydown', (e)=>{
+          if(e.key === 'Enter' || e.key === ' ' || e.code === 'Space'){
+            e.preventDefault();
+            toggleFlip(card);
+          }
+        });
+      });
+    }
+
+    function toggleFlip(card){
+      const willFlipToBack = !card.classList.contains('is-flipped');
+      card.classList.toggle('is-flipped');
+
+      if(willFlipToBack){
+        const backEl = card.querySelector('.back-content[data-typed]');
+        if(backEl && !backEl.dataset.typedDone){
+          typeElement(backEl);
+        }
+      }
+    }
+
+    window.addEventListener('load', ()=>{
+      transformPanelsForMobile();   // сначала разбиваем панели на мобилке
+      initPanels();                 // затем запускаем наблюдатель и навигацию
+      scrollToPanel(0);
+      updateStep(0);
+    });
+  </script>
+</body>
+</html>
+
+
